@@ -68,7 +68,41 @@ current = ["https://b/", "https://c/"]
 assert diff_urls(previous, current) == {"added": ["https://c/"], "removed": ["https://a/"]}
 ```
 
-Recursive traversal, snapshots, and the final CLI are not implemented.
+## Offline compare CLI
+
+A second, fully offline command compares two local sitemap XML files:
+
+```sh
+python3 -B -m sitemap_diff_checker compare PREVIOUS.xml CURRENT.xml
+```
+
+Both inputs are read from local XML files as bytes and parsed with the existing
+`parse.parse_urlset` logic; the two URL sets are then compared with the existing
+`diff.diff_urls` logic. The command performs no network access, and the input
+files are preserved unchanged.
+
+On success the command prints an `Added (N)` section followed by the
+lexicographically sorted distinct URLs that appear in CURRENT but not in PREVIOUS,
+then a `Removed (N)` section followed by the lexicographically sorted distinct URLs
+that appear in PREVIOUS but not in CURRENT. Each section ends with a trailing
+newline, the command exits with exit 0, and stderr stays empty.
+
+```
+Added (2)
+https://example.com/c
+https://example.com/d
+Removed (2)
+https://example.com/a
+https://example.com/z
+```
+
+`--help` (and `compare --help`) prints usage to stdout and exits 0. A missing,
+unreadable, or malformed input on either side produces exit 2 with a single-line
+diagnostic written to stderr, no traceback on stderr, and empty stdout. Both
+inputs are read and parsed before any result is printed, so a bad input on either
+side never prints a partial result.
+
+Recursive traversal and snapshots remain unimplemented.
 
 Run the tests without public internet access:
 
